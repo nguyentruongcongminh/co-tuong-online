@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: co-tuong-online
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cờ Tướng Online</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">♟️ Cờ Tướng Online</div>
+  <div class="me">Tên của bạn: <input id="myName" maxlength="24" placeholder="Nhập tên"> <span id="connDot" class="dot off" title="Kết nối"></span></div>
+</header>
+
+<main id="lobbyView">
+  <section class="card">
+    <h2>Tạo phòng mới</h2>
+    <div class="grid">
+      <label>Tên phòng <input id="roomName" maxlength="40" placeholder="VD: Bàn của Minh"></label>
+      <label>Mật khẩu (bỏ trống = công khai) <input id="roomPass" type="password" maxlength="32"></label>
+      <label>Quân của bạn
+        <select id="hostColor"><option value="r">Đỏ (đi trước)</option><option value="b">Đen</option><option value="random">Ngẫu nhiên</option></select></label>
+      <label>Thời gian mỗi bên
+        <select id="minutes"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></label>
+      <label>Cộng thêm mỗi nước (giây)
+        <select id="increment"><option selected>0</option><option>3</option><option>5</option><option>10</option></select></label>
+      <label>Giới hạn 1 nước (giây, 0 = không)
+        <select id="maxMoveSec"><option selected>0</option><option>30</option><option>60</option><option>120</option></select></label>
+      <label class="chk"><input type="checkbox" id="allowUndo" checked> Cho phép xin đi lại</label>
+      <label class="chk"><input type="checkbox" id="allowSpectators" checked> Cho phép khán giả xem</label>
+    </div>
+    <button id="btnCreate" class="primary big">Tạo phòng</button>
+  </section>
+
+  <section class="card">
+    <h2>Phòng đang mở <button id="btnRefresh" class="small">Làm mới</button></h2>
+    <div id="roomList" class="roomlist"><p class="muted">Chưa có phòng nào. Hãy tạo phòng đầu tiên!</p></div>
+  </section>
+</main>
+
+<main id="roomView" class="hidden">
+  <div class="roomhead card">
+    <div><b id="roomTitle"></b> <span class="muted" id="roomMeta"></span></div>
+    <div>
+      <button id="btnSit" class="hidden">Ngồi vào ghế trống</button>
+      <button id="btnLeave" class="danger">Rời phòng</button>
+    </div>
+  </div>
+  <div id="banner" class="banner hidden"></div>
+  <div id="pendingBar" class="banner warn hidden"></div>
+
+  <div class="playarea">
+    <div class="boardcol">
+      <div class="playerbar" id="barTop"></div>
+      <div id="boardWrap">
+        <svg id="boardSvg" viewBox="0 0 450 500" preserveAspectRatio="none"></svg>
+        <div id="pieces"></div>
+        <div id="dots"></div>
+      </div>
+      <div class="playerbar" id="barBottom"></div>
+      <div class="controls">
+        <button id="btnReady" class="primary">Sẵn sàng</button>
+        <button id="btnStart" class="primary hidden">Bắt đầu ván</button>
+        <button id="btnUndo">Xin đi lại</button>
+        <button id="btnDraw">Xin hòa</button>
+        <button id="btnResign" class="danger">Đầu hàng</button>
+        <button id="btnRematch" class="primary hidden">Xin ván mới (đổi quân)</button>
+      </div>
+      <p class="muted" id="spectators"></p>
+    </div>
+    <div class="sidecol">
+      <div class="card grow">
+        <h3>Nước đi</h3>
+        <ol id="moveList"></ol>
+      </div>
+      <div class="card grow">
+        <h3>Trò chuyện</h3>
+        <div id="chatBox"></div>
+        <div class="chatrow"><input id="chatInput" maxlength="300" placeholder="Nhắn gì đó..."><button id="btnChat">Gửi</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script src="/rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
