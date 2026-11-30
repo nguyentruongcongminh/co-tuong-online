@@ -25,7 +25,7 @@ Web game cờ tướng online: tạo phòng, ngồi chờ, người khác vào �
 ## Luật & kỹ thuật
 - Server kiểm tra mọi nước đi theo luật cờ tướng đầy đủ (chặn chân mã, pháo cần ngòi, tượng không qua sông, sĩ/tướng trong cung, hai tướng không đối mặt, không được đi vào thế tự chiếu). Chiếu bí hoặc hết nước đi = thua. Thế cờ lặp 3 lần: server nhắc hai bên nên hòa (mức cơ bản, chưa áp luật thi đấu quốc tế đầy đủ).
 - Đồng hồ chạy và tính ở server, chống gian lận giờ ở máy khách.
-- Kiểm thử: `node test-rules.js` (luật, 17 assertions) và `node test-integration.js` (cần server chạy ở cổng 18080: `PORT=18080 node server.js` ở cửa sổ khác) — 21 checks: tạo/vào phòng, khán giả, nước sai luật bị chặn, xin đi lại đồng ý/từ chối, mật khẩu phòng, hết giờ 1 nước, mất mạng–nối lại.
+- Kiểm thử: `node test-rules.js` (luật, 17 assertions) và `node test-integration.js` (cần server chạy ở cổng 18080: `PORT=18080 node server.js` ở cửa sổ khác) — 32 checks: tạo/vào phòng, khán giả, nước sai luật bị chặn, bảo vệ lượt/quân cờ, xin đi lại đồng ý/từ chối, mật khẩu phòng, hết giờ 1 nước, mất mạng–nối lại, heartbeat ping/pong.
 
 ## Giới hạn bản v1
 - Chơi khách bằng tên hiển thị, chưa có tài khoản/xếp hạng/lưu ván sau khi phòng đóng.

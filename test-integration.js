@@ -149,6 +149,87 @@ function client(name) {
   await d1.waitFor(m => m.type === 'state' && m.room.history.length === 2);
   ok(true, 'resumed player can move');
 
+  // Reconnect socket race in waiting room: old ws closes AFTER new ws hello -> new ws still receives guest ready!
+  const r1 = await client('R1'); const r2 = await client('R2');
+  const r1Token = await r1.waitFor(m => m.type === 'welcome').then(m => m.token);
+  r1.send({ type: 'create_room', roomName: 'Bàn Race', hostColor: 'r', minutes: 10 });
+  const r1s = await r1.waitFor(m => m.type === 'state');
+  const r1b = await client('R1');
+  r1b.send({ type: 'hello', token: r1Token, name: 'R1' });
+  await r1b.waitFor(m => m.type === 'state' && m.room.id === r1s.room.id);
+  r1.ws.close();
+  await sleep(100);
+  r2.send({ type: 'join_room', roomId: r1s.room.id });
+  await r2.waitFor(m => m.type === 'state');
+  r1b.clear();
+  r2.send({ type: 'ready', ready: true });
+  const r1SawReady = await r1b.waitFor(m => m.type === 'state' && m.room.ready.b === true, 3000);
+  ok(r1SawReady.room.ready.b === true, 'reconnected socket still receives guest ready after old socket closed');
+
+  // Application ping/pong
+  r1b.clear();
+  r1b.send({ type: 'ping' });
+  await r1b.waitFor(m => m.type === 'pong');
+  ok(true, 'ping/pong heartbeat works');
+
+  // Swap side in waiting room when other seat is empty, then back
+  const sw = await client('SW');
+  sw.send({ type: 'create_room', roomName: 'Bàn Đổi', hostColor: 'r', minutes: 10 });
+  await sw.waitFor(m => m.type === 'state' && m.room.youColor === 'r');
+  sw.clear();
+  sw.send({ type: 'swap_side' });
+  const swb = await sw.waitFor(m => m.type === 'state' && m.room.youColor === 'b');
+  ok(swb.room.youColor === 'b' && swb.room.hostColor === 'b', 'swap_side moves host to empty seat');
+
+  // Security: moving opponent piece rejected; undo before ever moving rejected; pending_cancel works
+  r1b.send({ type: 'start' });
+  await r1b.waitFor(m => m.type === 'state' && m.room.status === 'playing');
+  r1b.clear();
+  r1b.send({ type: 'move', fx: 1, fy: 0, tx: 2, ty: 2 }); // Red tries to move Black horse
+  await r1b.waitFor(m => m.type === 'error');
+  ok(r1b.state().history.length === 0, 'moving opponent piece is rejected');
+  r1b.send({ type: 'move', fx: 1, fy: 7, tx: 1, ty: 4 });
+  await r2.waitFor(m => m.type === 'state' && m.room.history.length === 1);
+  r2.send({ type: 'undo_request' }); // Black has not moved yet
+  await sleep(150);
+  ok(!r1b.state().pending, 'cannot request undo before making own move');
+  r1b.send({ type: 'draw_offer' });
+  await r2.waitFor(m => m.type === 'state' && m.room.pending && m.room.pending.kind === 'draw');
+  r1b.send({ type: 'pending_cancel' });
+  await r2.waitFor(m => m.type === 'state' && !m.room.pending);
+  ok(true, 'pending_cancel clears pending offer');
+
+  // Host leaves room with only spectator -> spectator sits and inherits host; finished room resets to waiting when opponent leaves
+  const h1 = await client('H1'); const h2 = await client('H2'); const sp = await client('SP');
+  h1.send({ type: 'create_room', roomName: 'Bàn Chủ', hostColor: 'r', minutes: 10 });
+  const h1s = await h1.waitFor(m => m.type === 'state');
+  sp.send({ type: 'join_room', roomId: h1s.room.id, asSpectator: true });
+  await sp.waitFor(m => m.type === 'state' && m.room.youSpectator);
+  h1.send({ type: 'leave_room' });
+  await sp.waitFor(m => m.type === 'state' && !m.room.seats.r);
+  sp.clear();
+  sp.send({ type: 'sit', color: 'r' });
+  const spSat = await sp.waitFor(m => m.type === 'state' && m.room.youColor === 'r');
+  ok(spSat.room.host === true, 'spectator sitting into empty room becomes host');
+  h2.send({ type: 'join_room', roomId: h1s.room.id });
+  await h2.waitFor(m => m.type === 'state' && m.room.youColor === 'b');
+  h2.send({ type: 'ready', ready: true });
+  await sp.waitFor(m => m.type === 'state' && m.room.ready.b === true);
+  sp.send({ type: 'start' });
+  await sp.waitFor(m => m.type === 'state' && m.room.status === 'playing');
+  h2.send({ type: 'resign' });
+  await sp.waitFor(m => m.type === 'state' && m.room.status === 'finished');
+  h2.send({ type: 'leave_room' });
+  const backWait = await sp.waitFor(m => m.type === 'state' && m.room.status === 'waiting');
+  ok(backWait.room.status === 'waiting', 'finished room resets to waiting when a player leaves');
+
+  // HTTP endpoint safety checks
+  const http = require('http');
+  const getStatus = path => new Promise(res => http.get('http://127.0.0.1:18080' + path, r => { r.resume(); res(r.statusCode); }));
+  ok((await getStatus('/health')) === 200, 'HTTP /health returns 200');
+  ok((await getStatus('/%ZZ')) === 400, 'HTTP malformed URI returns 400 without crash');
+  ok((await getStatus('/../server.js')) === 404, 'HTTP path traversal returns 404');
+
   console.log('\nINTEGRATION TESTS PASS:', passed, 'checks');
   process.exit(0);
 })().catch(e => { console.error('FAIL:', e.stack); process.exit(1); });

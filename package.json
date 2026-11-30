@@ -15,7 +15,10 @@
   "dependencies": {
     "ws": "^8.23.1"
   },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

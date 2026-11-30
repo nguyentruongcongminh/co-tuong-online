@@ -4,15 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cờ Tướng Online</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟️</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="logo">♟️ Cờ Tướng Online</div>
-  <div class="me">Tên của bạn: <input id="myName" maxlength="24" placeholder="Nhập tên"> <span id="connDot" class="dot off" title="Kết nối"></span></div>
+  <div class="me">
+    <label class="namelabel">Tên: <input id="myName" maxlength="24" placeholder="Nhập tên của bạn"></label>
+    <button id="btnSound" class="iconbtn" type="button" title="Bật/tắt âm thanh">🔊</button>
+    <span class="connwrap" title="Trạng thái kết nối"><span id="connDot" class="dot off"></span><span id="connText">Đang kết nối...</span></span>
+  </div>
 </header>
 
 <main id="lobbyView">
+  <div id="connBanner" class="banner warn hidden">⏳ Đang kết nối máy chủ (nếu server vừa ngủ trên Render có thể mất ~30–50 giây để đánh thức)...</div>
+
   <section class="card">
     <h2>Tạo phòng mới</h2>
     <div class="grid">
@@ -29,11 +36,18 @@
       <label class="chk"><input type="checkbox" id="allowUndo" checked> Cho phép xin đi lại</label>
       <label class="chk"><input type="checkbox" id="allowSpectators" checked> Cho phép khán giả xem</label>
     </div>
-    <button id="btnCreate" class="primary big">Tạo phòng</button>
+    <button id="btnCreate" class="primary big" type="button">Tạo phòng</button>
   </section>
 
   <section class="card">
-    <h2>Phòng đang mở <button id="btnRefresh" class="small">Làm mới</button></h2>
+    <div class="cardhead">
+      <h2>Phòng đang mở</h2>
+      <button id="btnRefresh" class="small" type="button">Làm mới</button>
+    </div>
+    <div class="quickjoin">
+      <input id="joinCode" maxlength="8" placeholder="Nhập mã phòng để vào nhanh (VD: A1B2C3)">
+      <button id="btnJoinCode" type="button">Vào bằng mã</button>
+    </div>
     <div id="roomList" class="roomlist"><p class="muted">Chưa có phòng nào. Hãy tạo phòng đầu tiên!</p></div>
   </section>
 </main>
@@ -41,9 +55,11 @@
 <main id="roomView" class="hidden">
   <div class="roomhead card">
     <div><b id="roomTitle"></b> <span class="muted" id="roomMeta"></span></div>
-    <div>
-      <button id="btnSit" class="hidden">Ngồi vào ghế trống</button>
-      <button id="btnLeave" class="danger">Rời phòng</button>
+    <div class="roomactions">
+      <button id="btnCopyLink" type="button">🔗 Copy link mời</button>
+      <button id="btnSwapSide" class="hidden" type="button">Đổi Đỏ/Đen</button>
+      <button id="btnSit" class="hidden" type="button">Ngồi vào ghế trống</button>
+      <button id="btnLeave" class="danger" type="button">Rời phòng</button>
     </div>
   </div>
   <div id="banner" class="banner hidden"></div>
@@ -59,12 +75,12 @@
       </div>
       <div class="playerbar" id="barBottom"></div>
       <div class="controls">
-        <button id="btnReady" class="primary">Sẵn sàng</button>
-        <button id="btnStart" class="primary hidden">Bắt đầu ván</button>
-        <button id="btnUndo">Xin đi lại</button>
-        <button id="btnDraw">Xin hòa</button>
-        <button id="btnResign" class="danger">Đầu hàng</button>
-        <button id="btnRematch" class="primary hidden">Xin ván mới (đổi quân)</button>
+        <button id="btnReady" class="primary" type="button">Sẵn sàng</button>
+        <button id="btnStart" class="primary hidden" type="button">Bắt đầu ván</button>
+        <button id="btnUndo" type="button">Xin đi lại</button>
+        <button id="btnDraw" type="button">Xin hòa</button>
+        <button id="btnResign" class="danger" type="button">Đầu hàng</button>
+        <button id="btnRematch" class="primary hidden" type="button">Xin ván mới (đổi quân)</button>
       </div>
       <p class="muted" id="spectators"></p>
     </div>
@@ -76,11 +92,24 @@
       <div class="card grow">
         <h3>Trò chuyện</h3>
         <div id="chatBox"></div>
-        <div class="chatrow"><input id="chatInput" maxlength="300" placeholder="Nhắn gì đó..."><button id="btnChat">Gửi</button></div>
+        <div class="chatrow"><input id="chatInput" maxlength="300" placeholder="Nhắn gì đó..."><button id="btnChat" type="button">Gửi</button></div>
       </div>
     </div>
   </div>
 </main>
+
+<div id="modalBackdrop" class="modalback hidden">
+  <div class="modal card" role="dialog" aria-modal="true">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody" class="muted"></p>
+    <input id="modalInput" class="hidden" type="password" maxlength="32" placeholder="Nhập mật khẩu">
+    <div class="modalbtns">
+      <button id="modalCancel" type="button">Hủy</button>
+      <button id="modalOk" class="primary" type="button">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 <script src="/rules.js"></script>
 <script src="app.js"></script>
