@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const CH = { r: { K: '帥', A: '仕', E: '相', H: '傌', R: '俥', C: '炮', P: '兵' }, b: { K: '將', A: '士', E: '象', H: '馬', R: '車', C: '炮', P: '卒' } };
 const NM = { K: 'Tướng', A: 'Sĩ', E: 'Tượng', H: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt' };
-let ws = null, myToken = localStorage.getItem('xq_token') || null;
+let ws = null, myToken = sessionStorage.getItem('xq_token') || null;
 let state = null, stateAt = 0, selected = null, legalCache = [];
 
 $('myName').value = localStorage.getItem('xq_name') || '';
@@ -24,7 +24,7 @@ function connect() {
   sock.onclose = () => { if (sock !== ws || sock._dead) return; $('connDot').classList.add('off'); setTimeout(() => { if (sock === ws) connect(); }, 2000); };
   sock.onmessage = ev => {
     const msg = JSON.parse(ev.data);
-    if (msg.type === 'welcome') { myToken = msg.token; localStorage.setItem('xq_token', myToken); }
+    if (msg.type === 'welcome') { myToken = msg.token; sessionStorage.setItem('xq_token', myToken); }
     else if (msg.type === 'lobby') { state = null; showLobby(msg.rooms); }
     else if (msg.type === 'state') {
       state = msg.room; stateAt = Date.now();
